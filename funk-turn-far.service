@@ -1,0 +1,19 @@
+[Unit]
+Description=Funk: relay from the home network into WireGuard
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+DynamicUser=yes
+ExecStart=/usr/bin/turnserver -c /etc/funk-turnserver-far.conf --pidfile=/run/funk-turn-far/pid --userdb=/run/funk-turn-far/db
+RuntimeDirectory=funk-turn-far
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+MemoryMax=64M
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

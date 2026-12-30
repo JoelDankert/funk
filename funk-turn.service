@@ -1,0 +1,21 @@
+[Unit]
+Description=Funk: LAN audio relay
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+DynamicUser=yes
+ExecStart=/usr/bin/turnserver -c /etc/funk-turnserver.conf --pidfile=/run/funk-turn/pid --userdb=/run/funk-turn/db
+ExecStartPost=+/usr/sbin/nft -f /etc/funk-voice.nft
+ExecStopPost=+-/usr/sbin/nft delete table inet funk_voice
+RuntimeDirectory=funk-turn
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+MemoryMax=64M
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+table inet funk_voice
+delete table inet funk_voice
+table inet funk_voice {
+	chain out {
+		type filter hook postrouting priority mangle + 5; policy accept;
+		oifname "wlan0" udp sport 3478 meta length <= 400 meta mark set meta mark & 0xfffff8ff | 0x00000300 ip dscp set cs6 counter comment "Funk voice first"
+		oifname "wlan0" udp sport 3478 meta length > 400 meta mark set meta mark & 0xfffff8ff | 0x00000200 ip dscp set af41 counter comment "Funk screen below voice"
+	}
+}

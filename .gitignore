@@ -1,0 +1,7 @@
+names.json
+sounds/*
+!sounds/.gitkeep
+*.pem
+__pycache__/
+client/dist/
+client/node_modules/

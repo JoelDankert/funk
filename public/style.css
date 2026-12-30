@@ -1,0 +1,169 @@
+:root {
+  color-scheme: dark;
+  --bg: #121110; --raise: #1f1d1b; --line: #35322f;
+  --text: #f3f0ec; --dim: #98918a; --live: #7ddc9a; --stop: #f0705f;
+  font: 15px/1.5 Inter, system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body { height: 100dvh; padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; position: relative; overflow: clip; }
+button, input, select { font: inherit; color: inherit; }
+svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* One tile per person: filled while in the call, outlined while only online. */
+#people { isolation: isolate; flex: 1; min-height: 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); grid-auto-rows: minmax(120px, 1fr); overflow-y: auto; scrollbar-width: none; }
+#people li { --tint: oklch(.68 .1 var(--hue)); --ink: oklch(.2 .04 var(--hue)); position: relative; min-width: 0; display: grid; place-items: center; container-type: size; border-radius: 26px; border: 1.5px solid oklch(.68 .1 var(--hue) / .35); color: var(--tint); transition: background .25s, border-color .25s, color .25s; }
+#people li::before { content: attr(data-initial); grid-area: 1 / 1; z-index: 1; font-size: min(14cqmin, 52px); font-weight: 600; line-height: 1; }
+.face { overflow: visible; stroke: none; }
+#people .face { grid-area: 1 / 1; width: min(38cqmin, 144px); }
+#people .body { fill: transparent; stroke: oklch(.68 .1 var(--hue) / .35); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transition: fill .25s; }
+#people .ring { fill: oklch(.9 .06 var(--hue) / .5); opacity: 0; transform-origin: 50px 50px; transition: transform .09s linear, opacity .12s; }
+#people li span { position: absolute; left: 22px; right: 56px; bottom: 16px; font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Own label instead of a title tooltip, which vanishes whenever the tile is redrawn. */
+#people li::after { content: attr(data-ping); position: absolute; top: 16px; left: 22px; font-size: 14px; font-weight: 500; opacity: 0; transition: opacity .12s; pointer-events: none; }
+#people li:hover::after { opacity: 1; }
+#people .mark { display: none; position: absolute; right: 20px; bottom: 17px; color: oklch(.36 .14 25); }
+#people .call { background: var(--tint); border-color: transparent; color: var(--ink); }
+#people .call .body { fill: oklch(.82 .08 var(--hue)); stroke: none; }
+#people .talk .ring { opacity: 1; transform: scale(calc(1.1 + var(--level, 0) * .34)); }
+#people .muted .mark { display: block; }
+#people .hush { display: none; position: absolute; right: 20px; bottom: 17px; }
+#people .hushed .hush { display: block; }
+#people .hushed .mark { display: none; }
+#people .hushed .face, #people .hushed::before { opacity: .45; }
+
+/* A shared screen takes the room, the people move into a strip below. */
+#stage { flex: 1; min-height: 0; display: flex; gap: 12px; }
+.stream { flex: 1; min-width: 0; position: relative; overflow: hidden; border-radius: 18px; background: #000; }
+.stream:fullscreen { border-radius: 0; }
+.stream video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.stream > button { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; background: rgb(0 0 0 / .55); color: #fff; transition: opacity .2s; }
+.stream.idle:fullscreen { cursor: none; }
+.stream.idle:fullscreen > button { opacity: 0; }
+
+#menu, #person { position: fixed; z-index: 2; width: 230px; padding: 8px; display: grid; border: 1px solid var(--line); border-radius: 18px; background: var(--raise); box-shadow: 0 16px 48px rgb(0 0 0 / .5); font-size: 14px; }
+#menu label, #person label { display: block; padding: 8px 10px 4px; color: var(--dim); }
+#menu p { padding: 8px 10px; color: var(--dim); }
+#menu button, #person button { width: auto; height: 40px; padding: 0 10px; justify-content: flex-start; border-radius: 11px; }
+
+#notice { text-align: center; font-size: 14px; color: var(--dim); }
+#notice:empty { display: none; }
+
+/* Equal outer columns keep the call button in the exact centre, whatever is shown beside it. */
+footer { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+footer div { display: flex; align-items: center; gap: 12px; }
+footer div:first-child { justify-content: flex-end; }
+button { flex: none; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 28px; background: var(--raise); cursor: pointer; transition: background .15s, color .15s; }
+button:active { background: var(--line); }
+/* Shrinks evenly when a phone has to fit three on one side. */
+footer div button { flex: 0 1 56px; min-width: 0; height: auto; aspect-ratio: 1; padding: 0; }
+#call { width: auto; padding: 0 28px; background: var(--text); color: var(--bg); font-weight: 600; }
+#call.live { background: var(--live); }
+#call.in { width: 84px; padding: 0; background: var(--stop); }
+#call.in span { display: none; }
+#call.in svg { transform: rotate(135deg); }
+#share[aria-expanded=true] { background: var(--line); }
+#share[aria-pressed=true] { background: var(--live); color: var(--bg); }
+#watch[aria-pressed=false] { color: var(--live); }
+#watch[aria-pressed=true] { background: var(--line); }
+#mute .slash { display: none; }
+#mute[aria-pressed=true] { background: var(--text); color: var(--bg); }
+#mute[aria-pressed=true] .slash { display: inline; }
+#gear[aria-expanded=true] { background: var(--line); }
+
+#settings { position: absolute; z-index: 1; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); left: 50%; transform: translateX(-50%); width: min(300px, calc(100% - 28px)); max-height: calc(100% - 110px); overflow-y: auto; padding: 16px; display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 22px; background: var(--raise); box-shadow: 0 16px 48px rgb(0 0 0 / .5); font-size: 13px; }
+#settings label { display: grid; gap: 3px; color: var(--dim); }
+#settings label > * { color: var(--text); }
+#settings input[type=range] { height: 24px; }
+#shapes { display: grid; grid-template-columns: repeat(8, 1fr); margin: -8px -5px 0; }
+#shapes button { width: auto; height: 32px; padding: 0; border-radius: 10px; background: none; }
+#shapes .face { width: 23px; fill: #5c5650; }
+#shapes [aria-pressed=true] .face { fill: oklch(.68 .1 var(--hue)); }
+#name, #mic { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); text-overflow: ellipsis; }
+#settings .switch { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.switch input { appearance: none; width: 36px; height: 21px; border-radius: 11px; background: var(--line); cursor: pointer; transition: background .15s; }
+.switch input::before { content: ""; display: block; width: 15px; height: 15px; margin: 3px; border-radius: 50%; background: var(--dim); transition: transform .15s, background .15s; }
+.switch input:checked { background: var(--text); }
+.switch input:checked::before { transform: translateX(15px); background: var(--bg); }
+input[type=range] { appearance: none; width: 100%; height: 32px; background: none; touch-action: none; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(to right, var(--fill, var(--text)) var(--at, 0%), var(--line) var(--at, 0%)); }
+input[type=range]::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(to right, var(--fill, var(--text)) var(--at, 0%), var(--line) var(--at, 0%)); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -4px; border: 3px solid var(--raise); border-radius: 50%; background: var(--text); }
+input[type=range]::-moz-range-thumb { width: 22px; height: 22px; box-sizing: border-box; border: 3px solid var(--raise); border-radius: 50%; background: var(--text); }
+#threshold { --fill: var(--live); }
+
+#board { position: absolute; z-index: 1; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); left: 50%; transform: translateX(-50%); width: min(420px, calc(100% - 28px)); max-height: min(460px, calc(100% - 110px)); padding: 16px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--raise); box-shadow: 0 16px 48px rgb(0 0 0 / .5); font-size: 13px; }
+#find { flex: none; width: 100%; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+#sounds { flex: 1; min-height: 80px; overflow-y: auto; scrollbar-width: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; }
+#sounds p { color: var(--dim); }
+#board button { width: auto; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--line); }
+#board .on { background: var(--live); color: var(--bg); }
+#sound[aria-expanded=true] { background: var(--line); }
+
+/* Drawer beside the tiles, above the buttons, so the call button stays in the centre of the window.
+   #chat only clips: a drawer pushed outside the window would widen the page on phones. */
+#chat { position: absolute; z-index: 1; top: 0; right: 0; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); width: 314px; overflow: clip; pointer-events: none; font-size: 14px; }
+#chat > * { pointer-events: auto; }
+#pane { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; bottom: 0; width: 300px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border-radius: 22px; background: var(--raise); transition: transform .22s ease-out, visibility .22s; }
+#pane[hidden] { display: flex !important; visibility: hidden; transform: translateX(calc(100% + 14px)); }
+#stage, #people { transition: margin .22s ease-out; }
+body:has(#pane:not([hidden])) :is(#stage, #people) { margin-right: 314px; }
+/* In the corner of the button row, opens and closes the drawer above it. */
+#talk { margin-left: auto; }
+#talk[aria-expanded=true] { background: var(--line); }
+#messages { flex: 1; min-height: 0; padding: 0; overflow-y: auto; scrollbar-width: none; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+#messages .first { margin-top: 12px; }
+#messages li { max-width: 85%; align-self: flex-start; }
+#messages li:first-child { margin-top: auto; }
+#messages .own { align-self: flex-end; }
+#messages b { display: block; margin: 0 0 3px 4px; font-size: 13px; font-weight: 500; color: oklch(.78 .1 var(--hue)); }
+#messages p { width: fit-content; padding: 7px 12px; border-radius: 14px; background: var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+#messages .own p { background: var(--text); color: var(--bg); }
+#text { flex: none; width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+#talk.new { background: var(--live); color: var(--bg); }
+
+#topics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#topics button { width: auto; height: 78px; flex-direction: column; gap: 6px; border-radius: 14px; background: var(--line); }
+.topic { display: grid; gap: 10px; }
+.topic .back { width: auto; height: 28px; margin: -4px 0 0 -6px; justify-self: start; gap: 4px; padding: 0 10px 0 2px; border-radius: 9px; background: none; font-size: 14px; font-weight: 600; }
+.back svg { width: 20px; }
+#key-mute { width: auto; min-width: 84px; height: 28px; padding: 0 10px; border-radius: 9px; background: var(--line); }
+#key-mute.typing { background: var(--live); color: var(--bg); }
+#download { grid-column: 1 / -1; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--line); color: var(--text); text-decoration: none; }
+#download[hidden] { display: none; }
+#topics #quit { grid-column: 1 / -1; height: 36px; border-radius: 12px; }
+#update { position: absolute; z-index: 3; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(300px, calc(100% - 28px)); padding: 18px; display: grid; gap: 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--raise); box-shadow: 0 16px 48px rgb(0 0 0 / .5); text-align: center; }
+#update[hidden] { display: none; }
+#update div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#update button { width: auto; height: 40px; border-radius: 12px; background: var(--line); font-size: 14px; }
+#update #renew { background: var(--text); color: var(--bg); font-weight: 600; }
+#update button:disabled { opacity: .45; }
+
+#picker { position: absolute; z-index: 1; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); left: 50%; transform: translateX(-50%); width: min(620px, calc(100% - 28px)); max-height: calc(100% - 110px); overflow-y: auto; scrollbar-width: none; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; border: 1px solid var(--line); border-radius: 22px; background: var(--raise); box-shadow: 0 16px 48px rgb(0 0 0 / .5); font-size: 13px; }
+#picker h2 { grid-column: 1 / -1; font-size: 13px; font-weight: 400; color: var(--dim); }
+#picker button { width: auto; min-width: 0; height: auto; padding: 6px 6px 8px; display: grid; gap: 6px; border-radius: 14px; background: var(--bg); }
+#picker img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 9px; background: #000; }
+#picker span { padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#hue::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(to right, oklch(.68 .1 0), oklch(.68 .1 30), oklch(.68 .1 60), oklch(.68 .1 90), oklch(.68 .1 120), oklch(.68 .1 150), oklch(.68 .1 180), oklch(.68 .1 210), oklch(.68 .1 240), oklch(.68 .1 270), oklch(.68 .1 300), oklch(.68 .1 330), oklch(.68 .1 360)); }
+#hue::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(to right, oklch(.68 .1 0), oklch(.68 .1 30), oklch(.68 .1 60), oklch(.68 .1 90), oklch(.68 .1 120), oklch(.68 .1 150), oklch(.68 .1 180), oklch(.68 .1 210), oklch(.68 .1 240), oklch(.68 .1 270), oklch(.68 .1 300), oklch(.68 .1 330), oklch(.68 .1 360)); }
+
+
+@media (min-width: 941px) { #people:has(li:nth-child(5)):not(:has(li:nth-child(7))) { grid-template-columns: repeat(3, 1fr); } }
+/* Too narrow for both: the chat covers the tiles while it is open. */
+@media (max-width: 760px) { body:has(#pane:not([hidden])) :is(#stage, #people) { margin-right: 0; } #chat:has(#pane:not([hidden])) { width: 100%; } #pane { width: calc(100vw - 28px); } }
+/* Three buttons on the right during a stream: all shrink alike. */
+@media (max-width: 520px) { footer, footer div { gap: 6px; } footer div button { flex-basis: 50px; } #call { padding: 0 18px; } #call.in { width: 66px; } footer:has(#call.in):has(#watch:not([hidden])) div button { flex-basis: min(50px, (100vw - 130px) / 6); } }
+@media (max-width: 640px) { #people:has(li:nth-child(4)) { grid-template-columns: 1fr 1fr; } #people li span { left: 18px; bottom: 14px; } }
+#stage:not([hidden]) + #people { flex: none; height: 116px; display: flex; overflow: auto hidden; }
+#stage:not([hidden]) + #people li { flex: 1 0 130px; border-radius: 20px; }
+#stage:not([hidden]) + #people li::before, #stage:not([hidden]) + #people .face { translate: 0 -10px; }
+#stage:not([hidden]) + #people li::after { top: 7px; left: 14px; font-size: 12px; }
+#stage:not([hidden]) + #people li span { left: 14px; right: 40px; bottom: 7px; font-size: 14px; }
+#stage:not([hidden]) + #people .mark, #stage:not([hidden]) + #people .hush { right: 12px; bottom: 8px; width: 18px; }
+@media (hover: hover) and (pointer: fine) { .stream:not(:hover) > button { opacity: 0; } #topics button:hover, #download:hover { background: #46423e; } .back:hover, #picker button:hover { background: var(--line); } #board button:not(.on):hover { background: #46423e; } #sound:hover, #menu button:hover, #person button:hover, #watch:hover, #mute:not([aria-pressed=true]):hover, #share:not([aria-pressed=true]):hover, #talk:not(.new):hover, #gear:hover { background: var(--line); } #shapes [aria-pressed=false]:hover .face { fill: var(--dim); } #call:hover { filter: brightness(1.08); } }
+@media (hover: none), (pointer: coarse) { :focus-visible { outline: none; } #name, #mic, #find, #text { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
