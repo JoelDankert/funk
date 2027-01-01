@@ -1,0 +1,33 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'de.joeld.funk'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'de.joeld.funk'
+        minSdk 29
+        targetSdk 36
+        versionCode 2
+        versionName '1.0.1'
+    }
+
+    buildTypes {
+        // Sideloaded only. An update installs over the old app only when it is signed with the same key,
+        // so keep building on the same machine (~/.android/debug.keystore).
+        release {
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+}
