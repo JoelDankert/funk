@@ -61,6 +61,21 @@ npm run build
 
 Put `client/dist/Funk.AppImage` into the same folder on the server and it can be downloaded from the settings. After that, raising the version in `client/package.json` offers the update to everyone. Only used on Linux with X11 and PipeWire so far; the Windows and macOS targets are untested.
 
+## Android app
+
+Like the desktop client it shows the page of your server, so there is nothing to change on the server. It adds: the call goes on with the screen off or behind other apps, mute and hang up in the notification, and chat notifications during a call. Screen sharing can be watched, not started. Android 10 or newer.
+
+At the first start, enter the server address and compare the fingerprint it shows with yours (`openssl x509 -in cert.pem -noout -fingerprint -sha256`). WireGuard must be on. The address can be changed later in the settings.
+
+To build it you need the Android SDK and JDK 17:
+
+```sh
+cd android
+./gradlew assembleRelease     # app/build/outputs/apk/release/app-release.apk
+```
+
+The APK is signed with the debug key of the machine that built it. An update installs over the old app only when it comes from the same key.
+
 ## Third party
 
 `public/noise.wasm` is RNNoise from [web-noise-suppressor](https://github.com/sapphi-red/web-noise-suppressor), see `public/noise.LICENSE`. The client uses [venmic](https://github.com/Vencord/venmic) for stream sound.
