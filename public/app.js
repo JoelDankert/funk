@@ -1317,7 +1317,7 @@ $('gear').addEventListener('click', () => toggleSettings($('settings').hidden));
 addEventListener('pointerdown', event => {
   if (!event.target.closest('#settings, #gear')) toggleSettings(false);
   if (!event.target.closest('#board, #sound')) toggleBoard(false);
-  if (!event.target.closest('#chat')) coverChat();
+  if (!event.target.closest('#chat, #talk')) coverChat();
   if (!event.target.closest('#picker, #share')) closePicker();
   if (!event.target.closest('#menu')) closeMenu();
   if (!event.target.closest('#person')) closePerson();
